@@ -1,7 +1,7 @@
 Requirements
 ------------
 
-* [Borg](https://borgbackup.readthedocs.io/en/stable/)
+* [Borg](https://borgbackup.readthedocs.io)
 * `bash`
 * `findmnt` executable (usually part of already pre-installed `mount` tools)
 * `notify-send` executable (e.g. package [`libnotify-bin`](https://packages.debian.org/stable/libnotify-bin) on Debian)
