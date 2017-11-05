@@ -1,7 +1,7 @@
 Requirements
 ------------
 
-* [Borg](https://borgbackup.readthedocs.io/en/stable/)
+* [Borg](https://borgbackup.readthedocs.io)
 * `bash`
 * `rsync`
 
