@@ -92,6 +92,7 @@ if [ "$IBLOCKSYNC" == "yes" ]; then
             || { IBLOCKSYNC_STATUS=$?; true; }
 
         [ $IBLOCKSYNC_STATUS -ne 0 ] || break
+        sleep 300
     done
 
     [ $IBLOCKSYNC_STATUS -eq 0 ] || exit $IBLOCKSYNC_STATUS
