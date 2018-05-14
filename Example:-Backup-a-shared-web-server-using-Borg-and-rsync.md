@@ -8,7 +8,7 @@ Requirements
 Notes
 -----
 
-You can also backup your shared web server manually by simply running the script. The script is split up in two phases: First, it syncs all files of the shared web server using `rsync`, and second, runs the actual backup using Borg. You can skip syncing the raw disk image by passing the `--no-sync` option, or skip the actual Borg backup by passing the `--no-borg` option.
+You can also backup your shared web server manually by simply running the script. The script is split up in two phases: First, it syncs all files of the shared web server using `rsync`, and second, runs the actual backup using Borg. You can skip the `rsync` phase by passing the `--no-sync` option, or skip the actual Borg backup by passing the `--no-borg` option.
 
 Shell script
 ------------
