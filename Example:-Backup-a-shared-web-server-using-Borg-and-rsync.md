@@ -87,6 +87,7 @@ if [ "$RSYNC" == "yes" ]; then
             || { RSYNC_STATUS=$?; true; }
 
         [ $RSYNC_STATUS -ne 0 ] || break
+        sleep 300
     done
 
     [ $RSYNC_STATUS -eq 0 ] || exit $RSYNC_STATUS
