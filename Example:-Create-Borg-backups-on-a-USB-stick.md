@@ -68,7 +68,7 @@ trap "sync -f \"$REPOSITORY\"; sync -f \"$REPOSITORY\"" INT TERM EXIT
 # prepare repository
 if [ ! -e "$REPOSITORY" ]; then
     mkdir "$REPOSITORY"
-    borg init --encryption none "$REPOSITORY"
+    borg init --encryption=repokey "$REPOSITORY"
 fi
 if [ ! -d "$REPOSITORY" ]; then
     echo "Invalid repository: $REPOSITORY" >&2
@@ -78,7 +78,7 @@ fi
 # create backup (ignore warnings)
 BORG_CREATE_STATUS=0
 borg create $BORG_CREATE_PARAMS \
-    --compression lzma \
+    --compression=lz4 \
     --exclude-caches --one-file-system \
     "$REPOSITORY"::'{hostname}-{now:%Y-%m-%dT%H:%M:%S}' \
     "$HOME" \
