@@ -103,7 +103,7 @@ if [ "$BORG" == "yes" ]; then
     # prepare Borg repository
     if [ ! -e "$BORG_REPOSITORY" ]; then
         mkdir "$BORG_REPOSITORY"
-        borg init --encryption none "$BORG_REPOSITORY"
+        borg init --encryption=repokey "$BORG_REPOSITORY"
     fi
     if [ ! -d "$BORG_REPOSITORY" ]; then
         echo "Invalid repository: $BORG_REPOSITORY" >&2
@@ -113,7 +113,7 @@ if [ "$BORG" == "yes" ]; then
     # create backup (ignore warnings)
     BORG_CREATE_STATUS=0
     borg create $BORG_CREATE_PARAMS \
-        --compression lzma \
+        --compression=lz4 \
         "$BORG_REPOSITORY"::"$BORG_HOSTNAME-{now:%Y-%m-%dT%H:%M:%S}" \
         "$IBLOCKSYNC_TARGET" \
         || { BORG_CREATE_STATUS=$?; true; }
