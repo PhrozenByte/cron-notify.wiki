@@ -123,9 +123,8 @@ if [ "$BORG" == "yes" ]; then
     # remove checkpoints (ignore warnings)
     BORG_DELETE_STATUS=0
     if [ $BORG_CREATE_STATUS -eq 0 ]; then
-        borg list "$BORG_REPOSITORY" \
-            | grep '\.checkpoint ' \
-            | cut -s -d ' ' -f 1 \
+        borg list --short "$BORG_REPOSITORY" \
+            | grep -E '\.checkpoint(\.[0-9]+)?$' \
             | xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
             borg delete $BORG_DELETE_PARAMS "$BORG_REPOSITORY"::"%ARCHIVE%" \
             || { BORG_DELETE_STATUS=$?; true; }
