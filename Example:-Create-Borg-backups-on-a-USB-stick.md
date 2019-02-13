@@ -92,9 +92,8 @@ borg create $BORG_CREATE_PARAMS \
 # remove checkpoints (ignore warnings)
 BORG_DELETE_STATUS=0
 if [ $BORG_CREATE_STATUS -eq 0 ]; then
-    borg list "$REPOSITORY" \
-        | grep '\.checkpoint ' \
-        | cut -s -d ' ' -f 1 \
+    borg list --short "$REPOSITORY" \
+        | grep -E '\.checkpoint(\.[0-9]+)?$' \
         | xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
         borg delete $BORG_DELETE_PARAMS "$REPOSITORY"::"%ARCHIVE%" \
         || { BORG_DELETE_STATUS=$?; true; }
