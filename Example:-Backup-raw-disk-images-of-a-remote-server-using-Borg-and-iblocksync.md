@@ -34,26 +34,26 @@ BORG_REPOSITORY="$HOME/Backup/My Server (Borg)"
 # parse options
 # be verbose, otherwise output nothing (except errors)
 BORG="yes"
-BORG_CREATE_PARAMS="-v --stats --show-rc"
-BORG_DELETE_PARAMS="-v --stats --show-rc"
-BORG_PRUNE_PARAMS="-v --list --stats --show-rc"
+BORG_CREATE_PARAMS=( -v --stats --show-rc )
+BORG_DELETE_PARAMS=( -v --stats --show-rc )
+BORG_PRUNE_PARAMS=( -v --list --stats --show-rc )
 
 IBLOCKSYNC="yes"
-IBLOCKSYNC_PARAMS="-v --progress none"
+IBLOCKSYNC_PARAMS=( -v --progress none )
 
 if tty --quiet; then
-    BORG_CREATE_PARAMS+=" --progress"
-    BORG_DELETE_PARAMS+=" --progress"
-    IBLOCKSYNC_PARAMS="-v --progress full"
+    BORG_CREATE_PARAMS+=( --progress )
+    BORG_DELETE_PARAMS+=( --progress )
+    IBLOCKSYNC_PARAMS=( -v --progress full )
 fi
 
 while [ $# -gt 0 ]; do
     case "$1" in
         "-q"|"--quiet")
-            BORG_CREATE_PARAMS=""
-            BORG_DELETE_PARAMS=""
-            BORG_PRUNE_PARAMS=""
-            IBLOCKSYNC_PARAMS="--progress none"
+            BORG_CREATE_PARAMS=()
+            BORG_DELETE_PARAMS=()
+            BORG_PRUNE_PARAMS=()
+            IBLOCKSYNC_PARAMS=( --progress none )
             ;;
 
         "--no-sync")
@@ -88,7 +88,7 @@ if [ "$IBLOCKSYNC" == "yes" ]; then
     # if syncing fails, retry up to 3 times
     for (( i=0 ; i < 3 ; i++ )); do
         IBLOCKSYNC_STATUS=0
-        iblocksync $IBLOCKSYNC_PARAMS "$SSH_CONNECTION:$IBLOCKSYNC_SOURCE" "$IBLOCKSYNC_TARGET/$(basename "$IBLOCKSYNC_SOURCE").img" \
+        iblocksync "${IBLOCKSYNC_PARAMS[@]}" "$SSH_CONNECTION:$IBLOCKSYNC_SOURCE" "$IBLOCKSYNC_TARGET/$(basename "$IBLOCKSYNC_SOURCE").img" \
             || { IBLOCKSYNC_STATUS=$?; true; }
 
         [ $IBLOCKSYNC_STATUS -ne 0 ] || break
@@ -112,7 +112,7 @@ if [ "$BORG" == "yes" ]; then
 
     # create backup (ignore warnings)
     BORG_CREATE_STATUS=0
-    borg create $BORG_CREATE_PARAMS \
+    borg create "${BORG_CREATE_PARAMS[@]}" \
         --compression=lz4 \
         "$BORG_REPOSITORY"::"$BORG_HOSTNAME-{now:%Y-%m-%dT%H:%M:%S}" \
         "$IBLOCKSYNC_TARGET" \
@@ -126,7 +126,7 @@ if [ "$BORG" == "yes" ]; then
         BORG_CHECKPOINTS="$(borg list --short "$REPOSITORY" | grep -E '\.checkpoint(\.[0-9]+)?$' || true)"
         if [ -n "$BORG_CHECKPOINTS" ]; then
             xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
-                borg delete $BORG_DELETE_PARAMS "$REPOSITORY"::"%ARCHIVE%" \
+                borg delete "${BORG_DELETE_PARAMS[@]}" "$REPOSITORY"::"%ARCHIVE%" \
                 <<< "$BORG_CHECKPOINTS" \
                 || { BORG_DELETE_STATUS=$?; true; }
 
@@ -139,7 +139,7 @@ if [ "$BORG" == "yes" ]; then
     # 26 weekly backups (= 6 months), 24 monthly backups (= 2 years),
     # 10 yearly backups
     BORG_PRUNE_STATUS=0
-    borg prune $BORG_PRUNE_PARAMS \
+    borg prune "${BORG_PRUNE_PARAMS[@]}" \
         "$BORG_REPOSITORY" --prefix "$BORG_HOSTNAME-" \
         --keep-within=2d --keep-daily=12 \
         --keep-weekly=26 --keep-monthly=24 \
