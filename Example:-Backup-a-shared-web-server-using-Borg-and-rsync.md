@@ -28,26 +28,26 @@ BORG_REPOSITORY="$HOME/Backup/My server (Borg)"
 # parse options
 # be verbose, otherwise output nothing (except errors)
 BORG="yes"
-BORG_CREATE_PARAMS="-v --stats --show-rc"
-BORG_DELETE_PARAMS="-v --stats --show-rc"
-BORG_PRUNE_PARAMS="-v --list --stats --show-rc"
+BORG_CREATE_PARAMS=( -v --stats --show-rc )
+BORG_DELETE_PARAMS=( -v --stats --show-rc )
+BORG_PRUNE_PARAMS=( -v --list --stats --show-rc )
 
 RSYNC="yes"
-RSYNC_PARAMS="--stats -h"
+RSYNC_PARAMS=( --stats -h )
 
 if tty --quiet; then
-    BORG_CREATE_PARAMS+=" --progress"
-    BORG_DELETE_PARAMS+=" --progress"
-    RSYNC_PARAMS+=" --progress -v"
+    BORG_CREATE_PARAMS+=( --progress )
+    BORG_DELETE_PARAMS+=( --progress )
+    RSYNC_PARAMS+=( --progress -v )
 fi
 
 while [ $# -gt 0 ]; do
     case "$1" in
         "-q"|"--quiet")
-            BORG_CREATE_PARAMS=""
-            BORG_DELETE_PARAMS=""
-            BORG_PRUNE_PARAMS=""
-            RSYNC_PARAMS=""
+            BORG_CREATE_PARAMS=()
+            BORG_DELETE_PARAMS=()
+            BORG_PRUNE_PARAMS=()
+            RSYNC_PARAMS=()
             ;;
 
         "--no-sync")
@@ -82,7 +82,7 @@ if [ "$RSYNC" == "yes" ]; then
     # if syncing fails, retry up to 3 times
     for (( i=0 ; i <= 4 ; i++ )); do
         RSYNC_STATUS=0
-        rsync -a -EAHX --numeric-ids --partial --delete $RSYNC_PARAMS \
+        rsync -a -EAHX --numeric-ids --partial --delete "${RSYNC_PARAMS[@]}" \
             "${RSYNC_SOURCE%/}/" "${RSYNC_TARGET%/}/" \
             || { RSYNC_STATUS=$?; true; }
 
@@ -107,7 +107,7 @@ if [ "$BORG" == "yes" ]; then
 
     # create backup (ignore warnings)
     BORG_CREATE_STATUS=0
-    borg create $BORG_CREATE_PARAMS \
+    borg create "${BORG_CREATE_PARAMS[@]}" \
         --compression=lz4 \
         --exclude-caches --one-file-system \
         "$BORG_REPOSITORY"::"$BORG_HOSTNAME-{now:%Y-%m-%dT%H:%M:%S}" \
@@ -122,7 +122,7 @@ if [ "$BORG" == "yes" ]; then
         BORG_CHECKPOINTS="$(borg list --short "$BORG_REPOSITORY" | grep -E '\.checkpoint(\.[0-9]+)?$' || true)"
         if [ -n "$BORG_CHECKPOINTS" ]; then
             xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
-                borg delete $BORG_DELETE_PARAMS "$BORG_REPOSITORY"::"%ARCHIVE%" \
+                borg delete "${BORG_DELETE_PARAMS[@]}" "$BORG_REPOSITORY"::"%ARCHIVE%" \
                 <<< "$BORG_CHECKPOINTS" \
                 || { BORG_DELETE_STATUS=$?; true; }
 
@@ -135,7 +135,7 @@ if [ "$BORG" == "yes" ]; then
     # 26 weekly backups (= 6 months), 24 monthly backups (= 2 years),
     # 10 yearly backups
     BORG_PRUNE_STATUS=0
-    borg prune $BORG_PRUNE_PARAMS \
+    borg prune "${BORG_PRUNE_PARAMS[@]}" \
         "$BORG_REPOSITORY" --prefix "$BORG_HOSTNAME-" \
         --keep-within=2d --keep-daily=12 \
         --keep-weekly=26 --keep-monthly=24 \
