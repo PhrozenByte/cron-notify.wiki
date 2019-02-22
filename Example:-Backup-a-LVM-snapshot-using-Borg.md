@@ -10,7 +10,7 @@ Shell script
 
 ```sh
 #!/bin/bash
-set -e
+set -eE -o pipefail
 
 # repository path
 REPOSITORY="/media/My-Backup-HDD/Borg"
@@ -83,13 +83,15 @@ borg create $BORG_CREATE_PARAMS \
 # remove checkpoints (ignore warnings)
 BORG_DELETE_STATUS=0
 if [ $BORG_CREATE_STATUS -eq 0 ]; then
-    borg list --short "$REPOSITORY" \
-        | grep -E '\.checkpoint(\.[0-9]+)?$' \
-        | xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
-        borg delete $BORG_DELETE_PARAMS "$REPOSITORY"::"%ARCHIVE%" \
-        || { BORG_DELETE_STATUS=$?; true; }
+    BORG_CHECKPOINTS="$(borg list --short "$REPOSITORY" | grep -E '\.checkpoint(\.[0-9]+)?$' || true)"
+    if [ -n "$BORG_CHECKPOINTS" ]; then
+        xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
+            borg delete $BORG_DELETE_PARAMS "$REPOSITORY"::"%ARCHIVE%" \
+            <<< "$BORG_CHECKPOINTS" \
+            || { BORG_DELETE_STATUS=$?; true; }
 
-    [ $BORG_DELETE_STATUS -lt 2 ] || exit $BORG_DELETE_STATUS
+        [ $BORG_DELETE_STATUS -lt 2 ] || exit $BORG_DELETE_STATUS
+    fi
 fi
 
 # prune old backups (ignore warnings)
