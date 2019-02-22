@@ -20,17 +20,17 @@ LVM_VOLUME="/dev/myvg/root"
 MOUNTPOINT="/mnt"
 
 # be verbose, otherwise output nothing (except errors)
-BORG_CREATE_PARAMS="-v --stats --show-rc"
-BORG_DELETE_PARAMS="-v --stats --show-rc"
-BORG_PRUNE_PARAMS="-v --list --stats --show-rc"
+BORG_CREATE_PARAMS=( -v --stats --show-rc )
+BORG_DELETE_PARAMS=( -v --stats --show-rc )
+BORG_PRUNE_PARAMS=( -v --list --stats --show-rc )
 if tty --quiet; then
-    BORG_CREATE_PARAMS+=" --progress"
-    BORG_DELETE_PARAMS+=" --progress"
+    BORG_CREATE_PARAMS+=( --progress )
+    BORG_DELETE_PARAMS+=( --progress )
 fi
 if [ "$1" == "-q" ] || [ "$1" == "--quiet" ]; then
-    BORG_CREATE_PARAMS=""
-    BORG_DELETE_PARAMS=""
-    BORG_PRUNE_PARAMS=""
+    BORG_CREATE_PARAMS=()
+    BORG_DELETE_PARAMS=()
+    BORG_PRUNE_PARAMS=()
 fi
 
 # prepare traps
@@ -70,7 +70,7 @@ fi
 
 # create backup (ignore warnings)
 BORG_CREATE_STATUS=0
-borg create $BORG_CREATE_PARAMS \
+borg create "${BORG_CREATE_PARAMS[@]}" \
     --compression=lz4 \
     --exclude-caches \
     "$REPOSITORY"::'{hostname}-{now:%Y-%m-%dT%H:%M:%S}' \
@@ -86,7 +86,7 @@ if [ $BORG_CREATE_STATUS -eq 0 ]; then
     BORG_CHECKPOINTS="$(borg list --short "$REPOSITORY" | grep -E '\.checkpoint(\.[0-9]+)?$' || true)"
     if [ -n "$BORG_CHECKPOINTS" ]; then
         xargs --max-args 1 --no-run-if-empty -I "%ARCHIVE%" -- \
-            borg delete $BORG_DELETE_PARAMS "$REPOSITORY"::"%ARCHIVE%" \
+            borg delete "${BORG_DELETE_PARAMS[@]}" "$REPOSITORY"::"%ARCHIVE%" \
             <<< "$BORG_CHECKPOINTS" \
             || { BORG_DELETE_STATUS=$?; true; }
 
@@ -99,7 +99,7 @@ fi
 # 26 weekly backups (= 6 months), 24 monthly backups (= 2 years),
 # 10 yearly backups
 BORG_PRUNE_STATUS=0
-borg prune $BORG_PRUNE_PARAMS \
+borg prune "${BORG_PRUNE_PARAMS[@]}" \
     "$REPOSITORY" --prefix '{hostname}-' \
     --keep-within=2d --keep-daily=12 \
     --keep-weekly=26 --keep-monthly=24 \
