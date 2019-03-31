@@ -15,6 +15,7 @@ set -eE -o pipefail
 
 # external drive label
 DEVICE_LABEL="My_Backup_Stick"
+BACKUP_LABEL="/home/"
 
 # sleep time when external drive isn't plugged in yet
 # sleep for 5 seconds for up to 60 times (= 5 minutes total)
@@ -41,7 +42,7 @@ fi
 # check for external drive
 if [ ! -b "/dev/disk/by-label/$DEVICE_LABEL" ]; then
     SUMMARY="Borg Backup"
-    BODY="To start your Borg Backup \"/home/\", you must plug in your \"$DEVICE_LABEL\" USB stick!"
+    BODY="To start your Borg Backup \"$BACKUP_LABEL\", you must plug in your \"$DEVICE_LABEL\" drive!"
     notify-send --app-name="borg-notify" --icon="borg" --urgency="normal" --expire-time="-1" "$SUMMARY" "$BODY"
 
     for (( i=1; i <= $DEVICE_SLEEP_COUNT; i++)); do
