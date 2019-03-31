@@ -18,5 +18,5 @@ You're searching for a clean way to create unattended backups with Borg?
 
 Take a look at [`PhrozenByte/borg-unattended`](https://gist.github.com/PhrozenByte/a4c7cc7bc8335d1a34b333bf8013f160) - it supports custom scripting, comes with extensive logging capabilities and sends weekly notification emails!
 
-[![Screenshot of a `borg-report` email](https://user-images.githubusercontent.com/920356/52527862-e7c7e380-2ccf-11e9-8b4b-92ebfe7d936e.png)](https://gist.github.com/PhrozenByte/a4c7cc7bc8335d1a34b333bf8013f160)
+[![Screenshot of a `borg-report` email](https://user-images.githubusercontent.com/920356/55288186-0a16dd00-53b4-11e9-97de-aaf5473ec803.png)](https://gist.github.com/PhrozenByte/a4c7cc7bc8335d1a34b333bf8013f160)
 
