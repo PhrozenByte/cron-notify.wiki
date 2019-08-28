@@ -43,9 +43,11 @@ fi
 if [ ! -b "/dev/disk/by-label/$DEVICE_LABEL" ]; then
     SUMMARY="Borg Backup"
     BODY="To start your Borg Backup \"$BACKUP_LABEL\", you must plug in your \"$DEVICE_LABEL\" drive!"
-    notify-send --app-name="borg-notify" --icon="borg" --urgency="normal" --expire-time="-1" "$SUMMARY" "$BODY"
+    notify-send --app-name="borg-notify" --icon="borg" --urgency="normal" --expire-time="$(($DEVICE_SLEEP * 1000))" "$SUMMARY" "$BODY"
 
-    for (( i=1; i <= $DEVICE_SLEEP_COUNT; i++)); do
+    echo "Waiting for external drive: $DEVICE_LABEL"
+
+    for (( i=1; i <= $DEVICE_SLEEP_COUNT; i++ )); do
         sleep $DEVICE_SLEEP
 
         if [ -b "/dev/disk/by-label/$DEVICE_LABEL" ]; then
@@ -57,11 +59,32 @@ if [ ! -b "/dev/disk/by-label/$DEVICE_LABEL" ]; then
     [ -b "/dev/disk/by-label/$DEVICE_LABEL" ] || exit 75
 fi
 
-MOUNTPOINT="$(findmnt --first-only --noheadings --output=target --source "/dev/disk/by-label/$DEVICE_LABEL")"
+MOUNTPOINT="$(findmnt --first-only --noheadings --output=target --source "/dev/disk/by-label/$DEVICE_LABEL" || true)"
+if [ -z "$MOUNTPOINT" ]; then
+    echo "Waiting for auto mount: $DEVICE_LABEL"
+
+    for (( i=1; i <= $MOUNT_SLEEP_COUNT; i++ )); do
+        sleep $MOUNT_SLEEP
+
+        MOUNTPOINT="$(findmnt --first-only --noheadings --output=target --source "/dev/disk/by-label/$DEVICE_LABEL" || true)"
+        if [ -z "$MOUNTPOINT" ]; then
+            sleep $MOUNT_SLEEP
+            break;
+        fi
+    done
+
+    if [ -z "$MOUNTPOINT" ]; then
+        echo "External drive is not mounted: $DEVICE_LABEL" >&2
+        exit 1
+    fi
+fi
+
 if [ ! -d "$MOUNTPOINT" ]; then
-    echo "External drive is not mounted: $DEVICE_LABEL" >&2
+    echo "External drive \"$DEVICE_LABEL\" has a invalid mount point: $MOUNTPOINT" >&2
     exit 1
 fi
+
+echo "External drive \"$DEVICE_LABEL\" mounted: $MOUNTPOINT"
 
 REPOSITORY="$MOUNTPOINT/$REPOSITORY"
 trap "sync -f \"$REPOSITORY\"; sync -f \"$REPOSITORY\"" INT TERM EXIT
